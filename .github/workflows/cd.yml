@@ -1,0 +1,47 @@
+name: CD - Astro Build & Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install the dependencies
+        run: npm ci
+
+      - name: Build the website
+        run: npm run build
+        env:
+          NODE_ENV: production
+          
+      - name: Confirm the build output directory
+        run: find -maxdepth 2 -type d -name 'dist'
+
+      - name: See what files are available here
+        run: ls
+
+      - name: Set up GitHub Pages 
+        uses: actions/configure-pages@v5
+
+      - name: Upload the dist folder to GitHub Actions Artifacts
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: "./dist"
+
+      - name: Deploy the Artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        
